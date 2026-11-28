@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    # release/** branches run the same gates in release.yml.
+    branches-ignore: ['release/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # Also validates the checksum of the committed gradle-wrapper.jar.
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Scripts
+        run: sh -n scripts/*.sh && scripts/version.sh show
+
+      - name: Lint, test and build debug APK
+        run: ./gradlew --no-daemon lintDebug testDebugUnitTest assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lint-report
+          path: app/build/reports/lint-results-debug.html
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stroke-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
