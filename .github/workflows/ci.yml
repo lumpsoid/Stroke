@@ -2,11 +2,15 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    # release/** branches run the same gates in release.yml.
+    branches-ignore: ['release/**']
   pull_request:
 
+permissions:
+  contents: read
+
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -22,6 +26,9 @@ jobs:
 
       # Also validates the checksum of the committed gradle-wrapper.jar.
       - uses: gradle/actions/setup-gradle@v4
+
+      - name: Scripts
+        run: sh -n scripts/*.sh && scripts/version.sh show
 
       - name: Lint, test and build debug APK
         run: ./gradlew --no-daemon lintDebug testDebugUnitTest assembleDebug
