@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "dev.stroke"
+    namespace = "io.github.lumpsoid.stroke"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "dev.stroke"
+        applicationId = "io.github.lumpsoid.stroke"
         minSdk = 29
         targetSdk = 35
         versionCode = 1

@@ -1,4 +1,4 @@
-package dev.stroke
+package io.github.lumpsoid.stroke
 
 import org.junit.Assert.assertEquals
 import org.junit.Rule

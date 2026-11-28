@@ -1,4 +1,4 @@
-package dev.stroke
+package io.github.lumpsoid.stroke
 
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color

@@ -1,4 +1,4 @@
-package dev.stroke
+package io.github.lumpsoid.stroke
 
 import java.io.File
 import java.time.Instant

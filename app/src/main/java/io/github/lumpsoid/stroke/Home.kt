@@ -1,4 +1,4 @@
-package dev.stroke
+package io.github.lumpsoid.stroke
 
 import android.graphics.Rect
 import android.text.format.DateFormat

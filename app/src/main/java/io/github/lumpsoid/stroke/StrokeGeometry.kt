@@ -1,4 +1,4 @@
-package dev.stroke
+package io.github.lumpsoid.stroke
 
 import kotlin.math.PI
 import kotlin.math.abs

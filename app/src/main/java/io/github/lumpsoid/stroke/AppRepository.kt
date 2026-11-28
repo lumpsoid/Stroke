@@ -1,4 +1,4 @@
-package dev.stroke
+package io.github.lumpsoid.stroke
 
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
