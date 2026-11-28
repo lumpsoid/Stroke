@@ -110,7 +110,7 @@ fun StrokeSurface(
     val view = LocalView.current
     val density = LocalDensity.current
     val metrics = remember(density) {
-        with(density) { StrokeMetrics(InnerRadius.toPx(), OuterRadius.toPx(), DeadZone.toPx()) }
+        with(density) { StrokeMetrics(InnerRadius.toPx(), OuterRadius.toPx(), DeadZone.toPx(), LetterCell.toPx() / 2) }
     }
     val iconPx = with(density) { IconSize.toPx() }
     val currentApps by rememberUpdatedState(apps)

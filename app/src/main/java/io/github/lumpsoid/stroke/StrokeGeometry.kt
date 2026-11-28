@@ -25,17 +25,18 @@ sealed interface Target {
     data class Letter(val letter: Char) : Target
 }
 
-/** Sizes of a stroke, in pixels. */
-data class StrokeMetrics(val innerRadius: Float, val outerRadius: Float, val deadZone: Float)
+/** Sizes of a stroke, in pixels. [edgeMargin] is how far letter centres keep from the screen edges. */
+data class StrokeMetrics(val innerRadius: Float, val outerRadius: Float, val deadZone: Float, val edgeMargin: Float)
 
 /**
  * Where one stroke's app slots and letter ring sit around the touch point, and what a finger
  * position points at.
  *
  * Apps sit on an inner arc, the likeliest app straight along the arc's centre and the rest
- * alternating outwards. Letters sit on an outer ring over a wider span. The arc opens upwards,
- * away from the thumb, tilts towards the middle of the screen near the side edges, and flips
- * downwards when the touch is too close to the top for the letter ring to fit.
+ * alternating outwards. Letters sit on an outer ring over a wider span, narrowed to the part of
+ * the ring that is on screen. The arc opens upwards, away from the thumb, tilts towards the
+ * middle of the screen near the side edges, and flips downwards when the touch is too close to
+ * the top for the letter ring to fit.
  */
 class StrokeGeometry(
     val origin: Vec,
@@ -46,11 +47,15 @@ class StrokeGeometry(
 ) {
     private val centerAngle: Float
     private val appStep = if (appCount > 1) min(MAX_APP_STEP, APP_SPAN / (appCount - 1)) else MAX_APP_STEP
-    private val letterStep = if (letters.size > 1) LETTER_SPAN / (letters.size - 1) else 0f
+    private val letterStart: Float
+    private val letterStep: Float
 
     init {
         val tilt = (0.5f - (origin.x / bounds.x).coerceIn(0f, 1f)) * QUARTER_TURN
         centerAngle = if (origin.y < metrics.outerRadius) DOWN - tilt else UP + tilt
+        val (start, span) = letterArc(bounds)
+        letterStep = if (letters.size > 1) span / (letters.size - 1) else 0f
+        letterStart = if (letters.size > 1) start else start + span / 2
     }
 
     fun appPosition(index: Int) = origin + Vec.polar(metrics.innerRadius, appAngle(index))
@@ -84,7 +89,29 @@ class StrokeGeometry(
         return centerAngle + steps * appStep
     }
 
-    private fun letterAngle(index: Int) = centerAngle - LETTER_SPAN / 2 + index * letterStep
+    private fun letterAngle(index: Int) = letterStart + index * letterStep
+
+    /**
+     * Start angle and span of the letter ring: up to [LETTER_SPAN] of the on-screen stretch of
+     * the ring nearest [centerAngle], centred on it where the screen allows.
+     */
+    private fun letterArc(bounds: Vec): Pair<Float, Float> {
+        val m = metrics.edgeMargin
+        fun onScreen(degrees: Int): Boolean {
+            val p = origin + Vec.polar(metrics.outerRadius, centerAngle + degrees * ONE_DEGREE)
+            return p.x in m..bounds.x - m && p.y in m..bounds.y - m
+        }
+        val seed = (-HALF_TURN_DEGREES..HALF_TURN_DEGREES).filter(::onScreen).minByOrNull { abs(it) }
+            ?: return centerAngle - LETTER_SPAN / 2 to LETTER_SPAN
+        var lo = seed
+        while (lo > -HALF_TURN_DEGREES && onScreen(lo - 1)) lo--
+        var hi = seed
+        while (hi < HALF_TURN_DEGREES && onScreen(hi + 1)) hi++
+        val from = lo * ONE_DEGREE
+        val to = hi * ONE_DEGREE
+        val span = min(LETTER_SPAN, to - from)
+        return centerAngle + (-span / 2).coerceIn(from, to - span) to span
+    }
 
     private companion object {
         const val UP = (-PI / 2).toFloat()
@@ -94,6 +121,8 @@ class StrokeGeometry(
         val APP_SPAN = Math.toRadians(160.0).toFloat()
         val LETTER_SPAN = Math.toRadians(170.0).toFloat()
         val MIN_LETTER_TOLERANCE = Math.toRadians(10.0).toFloat()
+        val ONE_DEGREE = Math.toRadians(1.0).toFloat()
+        const val HALF_TURN_DEGREES = 180
 
         fun angleBetween(a: Float, b: Float) = abs(atan2(sin(a - b), cos(a - b)))
     }

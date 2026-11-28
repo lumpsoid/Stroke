@@ -5,11 +5,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StrokeGeometryTest {
-    private val metrics = StrokeMetrics(innerRadius = 100f, outerRadius = 200f, deadZone = 30f)
+    private val metrics = StrokeMetrics(innerRadius = 100f, outerRadius = 200f, deadZone = 30f, edgeMargin = 16f)
     private val bounds = Vec(1000f, 2000f)
     private val letters = listOf('A', 'B', 'C')
 
+    private val alphabet = ('A'..'Z').toList()
+
     private fun geometry(origin: Vec, apps: Int = 6) = StrokeGeometry(origin, bounds, apps, letters, metrics)
+
+    private fun assertLettersOnScreen(g: StrokeGeometry, screen: Vec) {
+        g.letters.indices.map(g::letterPosition).forEach {
+            assertTrue("$it off a $screen screen", it.x in 16f..screen.x - 16f && it.y in 16f..screen.y - 16f)
+        }
+    }
 
     @Test
     fun `likeliest app sits straight above a touch in the middle`() {
@@ -52,6 +60,37 @@ class StrokeGeometryTest {
     fun `pulling away from the arc points at nothing`() {
         val g = geometry(Vec(500f, 1000f))
         assertEquals(Target.None, g.targetAt(Vec(500f, 1080f)))
+    }
+
+    @Test
+    fun `letter ring keeps its full span when it fits`() {
+        val g = StrokeGeometry(Vec(500f, 1000f), bounds, 6, alphabet, metrics)
+        val first = g.letterPosition(0)
+        val last = g.letterPosition(alphabet.lastIndex)
+        assertEquals(first.y, last.y, 0.01f)
+        assertTrue(first.x < 310f && last.x > 690f)
+    }
+
+    @Test
+    fun `letter ring narrows to fit a screen narrower than itself`() {
+        val narrow = Vec(380f, 2000f)
+        val g = StrokeGeometry(Vec(190f, 1000f), narrow, 6, alphabet, metrics)
+        assertLettersOnScreen(g, narrow)
+    }
+
+    @Test
+    fun `letter ring stays on screen from the corners`() {
+        val narrow = Vec(380f, 800f)
+        for (origin in listOf(Vec(0f, 800f), Vec(380f, 800f), Vec(0f, 0f), Vec(380f, 0f), Vec(20f, 400f))) {
+            assertLettersOnScreen(StrokeGeometry(origin, narrow, 6, alphabet, metrics), narrow)
+        }
+    }
+
+    @Test
+    fun `narrowed letters are still their own targets`() {
+        val narrow = Vec(380f, 2000f)
+        val g = StrokeGeometry(Vec(190f, 1000f), narrow, 6, alphabet, metrics)
+        alphabet.forEachIndexed { i, c -> assertEquals(Target.Letter(c), g.targetAt(g.letterPosition(i))) }
     }
 
     @Test
