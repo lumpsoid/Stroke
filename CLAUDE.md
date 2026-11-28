@@ -136,3 +136,16 @@ Meta: `<track>-meta` · Status: **todo | in progress | done (<date>)** · Commit
 - <date>: <sha> <subject>; <what was learned>
 ```
 <!-- agent-kit:rules end -->
+
+## Project
+
+Stroke is an Android home-screen launcher: Kotlin, Jetpack Compose, one
+`:app` module, package `io.github.lumpsoid.stroke`, minSdk 29.
+
+- **Gate:** CI on GitHub Actions (`.github/workflows/ci.yml`): `./gradlew
+  lintDebug testDebugUnitTest assembleDebug`. There is no Android SDK on the
+  agent machine, so run the gate with `agent-ci` on the work branch.
+- **Release:** `scripts/release.sh X.Y.Z` cuts `release/X.Y.Z`. Pushing it
+  publishes the signed release (`docs/maintaining.md`). The signing key
+  (`release.jks`) and its passwords (`.env`) are gitignored. Never print
+  `.env`.

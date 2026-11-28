@@ -9,10 +9,18 @@ A minimal Android launcher where every launch is a single stroke.
 
 Predictions are made on the device from your own launch history: recent launches count more, and so do launches at the same time of day. No permissions are needed.
 
+## Install
+
+Download `stroke-X.Y.Z.apk` from [Releases](https://github.com/lumpsoid/Stroke/releases) and check it against `SHA256SUMS` (`sha256sum -c SHA256SUMS`). Install it, open **Stroke** from your current launcher to try it, then pick it under *Settings → Apps → Default apps → Home app*.
+
 ## Build
 
 ```sh
 ./gradlew assembleDebug
 ```
 
-Install the APK, open **Stroke** from your current launcher to try it, then pick it under *Settings → Apps → Default apps → Home app*.
+The debug APK is in `app/build/outputs/apk/debug/`.
+
+## License
+
+MIT, see [LICENSE](LICENSE).
