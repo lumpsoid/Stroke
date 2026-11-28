@@ -6,6 +6,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- The letter ring now fits on screen: on narrow phones and near the edges it
+  narrows to the part that's visible instead of running off the sides.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
