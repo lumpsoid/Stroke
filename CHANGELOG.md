@@ -12,6 +12,11 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   towards it, so its likeliest app sits straight in from the letter instead of
   across the neighbouring letters.
 
+### Added
+
+- While a letter is picked, its apps also show in a row across the top of the
+  screen, where the thumb doesn't cover them.
+
 ## [0.1.1] - 2026-11-28
 
 ### Fixed

@@ -11,7 +11,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
@@ -45,6 +47,7 @@ private val InnerRadius = 120.dp
 private val OuterRadius = 215.dp
 private val DeadZone = 28.dp
 private val LetterCell = 32.dp
+private val PreviewIconSize = 36.dp
 
 private const val MAX_PREDICTED = 6
 private const val MAX_PER_LETTER = 8
@@ -176,6 +179,7 @@ private fun StrokeOverlay(s: Stroke, iconPx: Float, progress: () -> Float) {
             .background(Scrim),
     )
     s.selectedApp?.let { BasicText(it.label, Modifier.fillMaxWidth().padding(top = 160.dp), style = Type.label) }
+    if (s.letter != null) LetterPreview(s)
 
     s.shown.forEachIndexed { i, app ->
         key(app.key) {
@@ -213,6 +217,32 @@ private fun StrokeOverlay(s: Stroke, iconPx: Float, progress: () -> Float) {
             contentAlignment = Alignment.Center,
         ) {
             BasicText(c.toString(), style = if (selected) Type.letterSelected else Type.letter)
+        }
+    }
+}
+
+/**
+ * A letter's apps, shown again across the top of the screen in the arc's left-to-right order.
+ * Sliding in from a letter puts the thumb over the arc itself, so this is where its apps stay
+ * visible.
+ */
+@Composable
+private fun LetterPreview(s: Stroke) {
+    val order = s.shown.indices.sortedBy { s.geometry.appPosition(it).x }
+    Row(
+        Modifier.fillMaxWidth().padding(top = 96.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+    ) {
+        order.forEach { i ->
+            val app = s.shown[i]
+            key(app.key) {
+                val dimmed = s.target is Target.App && s.target != Target.App(i)
+                Image(
+                    app.icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(PreviewIconSize).graphicsLayer { alpha = if (dimmed) 0.55f else 1f },
+                )
+            }
         }
     }
 }
