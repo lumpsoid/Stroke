@@ -37,6 +37,10 @@ data class StrokeMetrics(val innerRadius: Float, val outerRadius: Float, val dea
  * the ring that is on screen. The arc opens upwards, away from the thumb, tilts towards the
  * middle of the screen near the side edges, and flips downwards when the touch is too close to
  * the top for the letter ring to fit.
+ *
+ * With an [aim] letter the app arc turns towards that letter, as far as the letter ring's span
+ * allows, so sliding straight back in from the letter lands on its likeliest app instead of
+ * dragging the finger across the neighbouring letters.
  */
 class StrokeGeometry(
     val origin: Vec,
@@ -44,11 +48,13 @@ class StrokeGeometry(
     val appCount: Int,
     val letters: List<Char>,
     private val metrics: StrokeMetrics,
+    aim: Char? = null,
 ) {
     private val centerAngle: Float
     private val appStep = if (appCount > 1) min(MAX_APP_STEP, APP_SPAN / (appCount - 1)) else MAX_APP_STEP
     private val letterStart: Float
     private val letterStep: Float
+    private val appCenter: Float
 
     init {
         val tilt = (0.5f - (origin.x / bounds.x).coerceIn(0f, 1f)) * QUARTER_TURN
@@ -56,6 +62,8 @@ class StrokeGeometry(
         val (start, span) = letterArc(bounds)
         letterStep = if (letters.size > 1) span / (letters.size - 1) else 0f
         letterStart = if (letters.size > 1) start else start + span / 2
+        val aimIndex = letters.indexOf(aim)
+        appCenter = if (aimIndex < 0) centerAngle else aimedCenter(letterAngle(aimIndex), start, span)
     }
 
     fun appPosition(index: Int) = origin + Vec.polar(metrics.innerRadius, appAngle(index))
@@ -86,7 +94,18 @@ class StrokeGeometry(
     // Slot 0 on the centre line, then one step right, one left, two right, two left, ...
     private fun appAngle(index: Int): Float {
         val steps = if (index % 2 == 1) (index + 1) / 2 else -index / 2
-        return centerAngle + steps * appStep
+        return appCenter + steps * appStep
+    }
+
+    /**
+     * The app arc centre nearest [angle] that keeps every slot within the letter ring's span,
+     * which is on screen, so the slots inside it are too. An arc wider than the span is centred
+     * on it.
+     */
+    private fun aimedCenter(angle: Float, start: Float, span: Float): Float {
+        val lo = start + (appCount - 1) / 2 * appStep
+        val hi = start + span - appCount / 2 * appStep
+        return if (lo > hi) (lo + hi) / 2 else angle.coerceIn(lo, hi)
     }
 
     private fun letterAngle(index: Int) = letterStart + index * letterStep

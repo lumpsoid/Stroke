@@ -6,6 +6,12 @@ uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Sliding back in from the letter ring is easier: a letter's apps now fan out
+  towards it, so its likeliest app sits straight in from the letter instead of
+  across the neighbouring letters.
+
 ## [0.1.1] - 2026-11-28
 
 ### Fixed

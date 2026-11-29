@@ -71,7 +71,7 @@ private class Stroke(val origin: Vec, bounds: Vec, private val ranked: List<AppE
         val l = letter
         if (l == null) ranked.take(MAX_PREDICTED) else ranked.filter { it.initial == l }.take(MAX_PER_LETTER)
     }
-    val geometry: StrokeGeometry by derivedStateOf { StrokeGeometry(origin, bounds, shown.size, letters, metrics) }
+    val geometry: StrokeGeometry by derivedStateOf { StrokeGeometry(origin, bounds, shown.size, letters, metrics, letter) }
 
     val selectedApp: AppEntry? get() = (target as? Target.App)?.let { shown.getOrNull(it.index) }
 

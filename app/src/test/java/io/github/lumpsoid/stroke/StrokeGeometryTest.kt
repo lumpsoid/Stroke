@@ -94,6 +94,39 @@ class StrokeGeometryTest {
     }
 
     @Test
+    fun `a letter's likeliest app sits straight in from it`() {
+        val origin = Vec(500f, 1000f)
+        val g = StrokeGeometry(origin, bounds, 3, alphabet, metrics, aim = 'H')
+        val letter = g.letterPosition(alphabet.indexOf('H')) - origin
+        val app = g.appPosition(0) - origin
+        assertEquals(letter.x / 2, app.x, 0.01f)
+        assertEquals(letter.y / 2, app.y, 0.01f)
+    }
+
+    @Test
+    fun `sliding straight in from a letter keeps it until its app`() {
+        val origin = Vec(500f, 1000f)
+        val g = StrokeGeometry(origin, bounds, 3, alphabet, metrics, aim = 'H')
+        val ray = g.letterPosition(alphabet.indexOf('H')) - origin
+        fun along(t: Float) = origin + Vec(ray.x * t, ray.y * t)
+        assertEquals(Target.Letter('H'), g.targetAt(along(0.8f)))
+        assertEquals(Target.App(0), g.targetAt(along(0.5f)))
+    }
+
+    @Test
+    fun `an aimed arc that fits the letter ring stays on screen`() {
+        val narrow = Vec(380f, 800f)
+        for (origin in listOf(Vec(0f, 800f), Vec(380f, 800f), Vec(0f, 0f), Vec(190f, 400f))) {
+            for (apps in 1..3) for (aim in alphabet) {
+                val g = StrokeGeometry(origin, narrow, apps, alphabet, metrics, aim)
+                (0 until apps).map(g::appPosition).forEach {
+                    assertTrue("$it off screen from $origin aiming at $aim", it.x in 0f..narrow.x && it.y in 0f..narrow.y)
+                }
+            }
+        }
+    }
+
+    @Test
     fun `no apps means no app target`() {
         val g = geometry(Vec(500f, 1000f), apps = 0)
         assertEquals(Target.None, g.targetAt(Vec(500f, 900f)))
