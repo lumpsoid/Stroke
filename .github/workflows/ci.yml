@@ -33,14 +33,14 @@ jobs:
       - name: Lint, test and build debug APK
         run: ./gradlew --no-daemon lintDebug testDebugUnitTest assembleDebug
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: lint-report
           path: app/build/reports/lint-results-debug.html
           if-no-files-found: ignore
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: stroke-debug-apk
           path: app/build/outputs/apk/debug/*.apk
